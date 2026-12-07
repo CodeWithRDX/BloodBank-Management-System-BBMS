@@ -102,5 +102,5 @@ jobs:
             
             echo "=========================================================="
             echo "🎉 Server Configuration, Docker Stack & Local Nagios Ready!"
-            echo "   Nagios Dashboard: http://${{ secrets.EC2_HOST }}:8080/nagios"
+            echo "   Nagios Dashboard: http://${{ secrets.EC2_HOST }}:8080/nagios4"
             echo "=========================================================="
