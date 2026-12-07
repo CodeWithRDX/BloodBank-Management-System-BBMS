@@ -52,8 +52,12 @@ jobs:
           [bbms_servers]
           bbms-node-01 ansible_host=${{ secrets.EC2_HOST }} ansible_user=${{ secrets.EC2_USERNAME || 'ubuntu' }} ansible_ssh_private_key_file=~/.ssh/id_rsa
 
+          [monitoring_servers]
+          bbms-node-01 ansible_host=${{ secrets.EC2_HOST }} ansible_user=${{ secrets.EC2_USERNAME || 'ubuntu' }} ansible_ssh_private_key_file=~/.ssh/id_rsa
+
           [all:children]
           bbms_servers
+          monitoring_servers
           EOF
 
       - name: Run Ansible Docker & Base Setup (site.yml)
@@ -93,9 +97,10 @@ jobs:
               sed -i "s/change_me_to_a_very_long_random_string_in_production/$JWT_RANDOM/g" .env || true
             fi
             
-            echo "🐳 Starting BBMS container stack (nginx, client, server, mongo, nagios)..."
-            docker compose up -d --build
+            echo "🐳 Starting BBMS container stack (nginx, client, server, mongo)..."
+            docker compose up -d --build --remove-orphans
             
             echo "=========================================================="
-            echo "🎉 Server Configuration & Docker Stack Initialized Successfully!"
+            echo "🎉 Server Configuration, Docker Stack & Local Nagios Ready!"
+            echo "   Nagios Dashboard: http://${{ secrets.EC2_HOST }}:8080/nagios"
             echo "=========================================================="

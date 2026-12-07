@@ -16,6 +16,11 @@
     path: /tmp/bbms-nagios/install-nagios.sh
     mode: '0755'
 
+- name: Stop legacy Nagios Docker container if running on port 8080
+  ansible.builtin.command: docker rm -f bbms-nagios
+  failed_when: false
+  changed_when: false
+
 - name: Execute Nagios 4 automated installation script
   ansible.builtin.command: /tmp/bbms-nagios/install-nagios.sh "{{ vault_nagios_admin_password | default('AdminBBMS@2026') }}"
   register: nagios_install_output

@@ -48,6 +48,8 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y \
     gettext \
     unzip \
     curl \
+    jq \
+    netcat-openbsd \
     net-tools
 
 echo "[2/8] Creating Nagios users and group permissions..."
@@ -61,6 +63,9 @@ fi
 
 usermod -a -G "$NAGCMD_GROUP" "$NAGIOS_USER"
 usermod -a -G "$NAGCMD_GROUP" www-data
+if getent group docker >/dev/null 2>&1; then
+    usermod -a -G docker "$NAGIOS_USER" || true
+fi
 
 echo "[3/8] Downloading and building Nagios Core ${NAGIOS_VER}..."
 BUILD_DIR="/tmp/nagios-build"
@@ -93,6 +98,7 @@ sed -i "s/^Listen 80$/# Listen 80/" /etc/apache2/ports.conf || true
 if [ -f /etc/apache2/sites-enabled/nagios.conf ]; then
     sed -i "s/<VirtualHost \*:80>/<VirtualHost \*:${APACHE_PORT}>/g" /etc/apache2/sites-enabled/nagios.conf || true
 fi
+a2dissite 000-default >/dev/null 2>&1 || true
 
 a2enmod rewrite cgi
 htpasswd -b -c /usr/local/nagios/etc/htpasswd.users "$NAGIOS_ADMIN_USER" "$NAGIOS_ADMIN_PASS"

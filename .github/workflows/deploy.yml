@@ -109,7 +109,7 @@ jobs:
             fi
             
             echo "🐳 Rebuilding and rolling out updated containers..."
-            docker compose up -d --build
+            docker compose up -d --build --remove-orphans
             
             echo "🧹 Pruning old unused Docker images..."
             docker image prune -f

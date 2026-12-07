@@ -1,6 +1,9 @@
 ---
 # ──────────────────────────────────────────────────────────────────────────────
-# Master Playbook: Server Configuration & Docker Engine Setup
+# Master Playbook: Server Configuration, Docker Engine & Local Nagios 4 Setup
 # ──────────────────────────────────────────────────────────────────────────────
 - name: Setup Server Environment and Docker Engine
   import_playbook: setup-server.yml
+
+- name: Install and Configure Local Nagios 4 Core Monitoring
+  import_playbook: install-nagios.yml

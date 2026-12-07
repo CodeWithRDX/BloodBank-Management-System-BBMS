@@ -6,6 +6,7 @@
 #   - server       → Node.js / Express API + Socket.IO
 #   - mongo        → MongoDB Database
 #   - mongo-express→ Optional DB Admin Tool
+#   (Monitoring: Nagios 4 runs locally on the host OS via systemd/Apache :8080)
 #
 # Usage:
 #   docker compose up -d
@@ -260,54 +261,6 @@ services:
       options:
         max-size: "5m"
         max-file: "2"
-
-  # ────────────────────────────────────────────────────────────────────────────
-  # Nagios 4 Core Monitoring Service
-  # Web Dashboard on Port 8080
-  # ────────────────────────────────────────────────────────────────────────────
-  nagios:
-    build:
-      context: ./nagios
-      dockerfile: Dockerfile
-    container_name: bbms-nagios
-    restart: unless-stopped
-
-    ports:
-      - "8080:80"
-
-    environment:
-      NAGIOSADMIN_USER: nagiosadmin
-      NAGIOSADMIN_PASS: AdminBBMS@2026
-      NAGIOS_TIMEZONE: UTC
-
-    volumes:
-      - /:/host:ro
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-
-    networks:
-      - bbms-frontend
-      - bbms-backend
-
-    depends_on:
-      nginx:
-        condition: service_healthy
-      server:
-        condition: service_healthy
-      mongo:
-        condition: service_healthy
-
-    healthcheck:
-      test: ["CMD", "curl", "-sf", "-u", "nagiosadmin:AdminBBMS@2026", "http://127.0.0.1:80/nagios/"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 20s
-
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
 
 
 # ══════════════════════════════════════════════════════════════════════════════

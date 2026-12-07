@@ -62,28 +62,33 @@ if [ -S "$SOCK" ] && [ -r "$SOCK" ] && [ -w "$SOCK" ] && command -v curl >/dev/n
     fi
 fi
 
-# Fallback: probe Docker service network endpoints if socket permissions prevent direct API access
-FAILED=()
-OK_CNT=0
-check_tcp() {
-    local host="$1" port="$2" label="$3"
-    if timeout 3 bash -c "</dev/tcp/${host}/${port}" >/dev/null 2>&1; then
-        OK_CNT=$((OK_CNT + 1))
+# Fallback: probe endpoints based on whether Nagios runs inside Docker or on host OS
+if [ -f /.dockerenv ]; then
+    FAILED=()
+    OK_CNT=0
+    check_tcp() {
+        local host="$1" port="$2" label="$3"
+        if timeout 3 bash -c "</dev/tcp/${host}/${port}" >/dev/null 2>&1; then
+            OK_CNT=$((OK_CNT + 1))
+        else
+            FAILED+=("${label}(${host}:${port})")
+        fi
+    }
+
+    check_tcp "nginx" 80 "bbms-nginx"
+    check_tcp "client" 80 "bbms-client"
+    check_tcp "server" 5000 "bbms-server"
+    check_tcp "mongo" 27017 "bbms-mongo"
+
+    if [ "${#FAILED[@]}" -gt 0 ]; then
+        echo "CRITICAL: Unreachable services [${FAILED[*]}] (${OK_CNT}/4 reachable) | running=${OK_CNT};;;0;4"
+        exit 2
     else
-        FAILED+=("${label}(${host}:${port})")
+        echo "OK: All ${OK_CNT}/4 BBMS container endpoints reachable | running=${OK_CNT};;;0;4"
+        exit 0
     fi
-}
-
-check_tcp "nginx" 80 "bbms-nginx"
-check_tcp "client" 80 "bbms-client"
-check_tcp "server" 5000 "bbms-server"
-check_tcp "mongo" 27017 "bbms-mongo"
-
-if [ "${#FAILED[@]}" -gt 0 ]; then
-    echo "CRITICAL: Unreachable services [${FAILED[*]}] (${OK_CNT}/4 reachable) | running=${OK_CNT};;;0;4"
-    exit 2
-else
-    echo "OK: All ${OK_CNT}/4 BBMS container endpoints reachable (nginx, client, server, mongo) | running=${OK_CNT};;;0;4"
-    exit 0
 fi
+
+echo "UNKNOWN: Cannot access ${SOCK} (ensure nagios user is in docker group and jq/curl are installed)"
+exit 3
 
