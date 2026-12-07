@@ -23,3 +23,8 @@ allowed_nagios_cidrs = ["0.0.0.0/0"]
 # Optional: Set a specific Ubuntu 22.04 LTS AMI ID if desired, or leave empty to auto-discover
 # ami_id             = "ami-0c7217cdde317cfec"
 
+# Optional: Keep a FIXED Elastic IP across `terraform destroy` / `terraform apply` runs.
+# Allocate one Elastic IP once in AWS (EC2 -> Elastic IPs), then set either value below:
+# existing_eip_public_ip     = "13.234.x.x"
+# existing_eip_allocation_id = "eipalloc-xxxxxxxxxxxxxxxxx"
+

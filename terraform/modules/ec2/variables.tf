@@ -41,3 +41,15 @@ variable "root_volume_size" {
   default     = 30
 }
 
+variable "existing_eip_allocation_id" {
+  description = "Optional pre-allocated AWS Elastic IP Allocation ID (eipalloc-xxxx) to keep the IP fixed across destroy/apply"
+  type        = string
+  default     = ""
+}
+
+variable "existing_eip_public_ip" {
+  description = "Optional pre-allocated AWS Elastic IPv4 address to keep the IP fixed across destroy/apply"
+  type        = string
+  default     = ""
+}
+

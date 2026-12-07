@@ -5,11 +5,11 @@ output "instance_id" {
 
 output "public_ip" {
   description = "Elastic Public IP address of the EC2 instance"
-  value       = aws_eip.bbms_eip.public_ip
+  value       = local.use_existing_eip ? data.aws_eip.existing[0].public_ip : aws_eip.bbms_eip[0].public_ip
 }
 
 output "public_dns" {
   description = "Public DNS of the Elastic IP"
-  value       = aws_eip.bbms_eip.public_dns
+  value       = local.use_existing_eip ? data.aws_eip.existing[0].public_dns : aws_eip.bbms_eip[0].public_dns
 }
 

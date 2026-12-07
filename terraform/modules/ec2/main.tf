@@ -57,8 +57,27 @@ resource "aws_instance" "bbms_server" {
   }
 }
 
-# Attach an Elastic IP to preserve a static public IP across reboots and maintenance
+locals {
+  use_existing_eip = var.existing_eip_allocation_id != "" || var.existing_eip_public_ip != ""
+}
+
+# Look up an existing pre-allocated Elastic IP (persists across `terraform destroy`)
+data "aws_eip" "existing" {
+  count     = local.use_existing_eip ? 1 : 0
+  id        = var.existing_eip_allocation_id != "" ? var.existing_eip_allocation_id : null
+  public_ip = var.existing_eip_allocation_id == "" && var.existing_eip_public_ip != "" ? var.existing_eip_public_ip : null
+}
+
+# Associate the existing Elastic IP without managing/destroying the EIP resource itself
+resource "aws_eip_association" "existing_eip_assoc" {
+  count         = local.use_existing_eip ? 1 : 0
+  instance_id   = aws_instance.bbms_server.id
+  allocation_id = data.aws_eip.existing[0].id
+}
+
+# Fallback: allocate a new Elastic IP if no existing EIP is specified
 resource "aws_eip" "bbms_eip" {
+  count    = local.use_existing_eip ? 0 : 1
   instance = aws_instance.bbms_server.id
   domain   = "vpc"
 
